@@ -24,7 +24,7 @@ const transactionSchema = new mongoose.Schema({
   amount:{
     type:Number,
     required:[true,"Amount is required for creating a transaction"],
-    min:[0,"Transaction cannot be negative"]
+    min:[1,"Transaction amount must be atleast 1"]
   },
   idempotencyKey:{
     type:String,

@@ -26,17 +26,33 @@ async function createTransaction(req,res) {
     });
   }
    
+  
+  /**
+   * - validate from account
+  */
   const fromUserAccount = await accountModel.findOne({
-    _id:fromAccount
+   _id:fromAccount,
+   user:req.user._id
   });
+  
+  if(!fromUserAccount)
+  {
+    return res.status(404).json({
+      message:"Source account not found"
+    });
+  }
+    
+  /**
+   * - validate to account
+  */
   const toUserAccount = await accountModel.findOne({
     _id:toAccount
   });
 
-  if(!fromUserAccount || !toUserAccount)
+  if(!toUserAccount)
   {
     return res.status(400).json({
-      message:"Invalid fromAccount or toAccount"
+      message:"Invalid toAccount"
     });
   }
 
@@ -132,10 +148,6 @@ async function createTransaction(req,res) {
     }],{
       session
     })
-
-    await(()=>{
-      return new Promise((resolve)=> setTimeout(resolve,100));      
-    })()
 
     const creditLedgerEntry = await ledgerModel.create([{
       account: toAccount,
